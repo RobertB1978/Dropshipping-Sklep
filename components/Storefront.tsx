@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { ShoppingBag, Star, ArrowRight, ShieldCheck, Truck, Clock, Check } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ShoppingBag, Star, ArrowRight, ShieldCheck, Truck, Clock, Check, Loader2 } from 'lucide-react';
 import { Product, AvailabilityStatus } from '../types';
-import { MOCK_PRODUCTS } from '../constants';
+import { fetchProducts } from '../services/dataProvider';
 
 interface StorefrontProps {
   addToCart: (product: Product) => void;
@@ -12,10 +12,22 @@ interface StorefrontProps {
 export const Storefront: React.FC<StorefrontProps> = ({ addToCart, cartCount, openCart }) => {
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [addedProductIds, setAddedProductIds] = useState<Set<string>>(new Set());
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadData = async () => {
+      setLoading(true);
+      const data = await fetchProducts();
+      setProducts(data);
+      setLoading(false);
+    };
+    loadData();
+  }, []);
 
   const filteredProducts = activeCategory === 'All' 
-    ? MOCK_PRODUCTS 
-    : MOCK_PRODUCTS.filter(p => p.category === activeCategory);
+    ? products 
+    : products.filter(p => p.category === activeCategory);
 
   const handleAddToCart = (product: Product) => {
     addToCart(product);
@@ -30,6 +42,15 @@ export const Storefront: React.FC<StorefrontProps> = ({ addToCart, cartCount, op
         });
     }, 2000);
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <Loader2 className="w-12 h-12 text-blue-600 animate-spin" />
+        <span className="ml-4 text-gray-500 font-medium">Loading Store...</span>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white font-sans">
@@ -125,72 +146,78 @@ export const Storefront: React.FC<StorefrontProps> = ({ addToCart, cartCount, op
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredProducts.map((product) => {
-             const isAdded = addedProductIds.has(product.id);
-             return (
-            <div key={product.id} className="group relative bg-white border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
-              <div className="aspect-w-1 aspect-h-1 bg-gray-200 group-hover:opacity-90 overflow-hidden h-64">
-                <img
-                  src={product.images[0]}
-                  alt={product.title}
-                  className="w-full h-full object-cover object-center transform group-hover:scale-105 transition-transform duration-500"
-                />
-                {product.compareAtPrice && (
-                  <div className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">
-                    SALE
-                  </div>
-                )}
-              </div>
-              <div className="p-6">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900">
-                      {product.title}
-                    </h3>
-                    <p className="mt-1 text-sm text-gray-500">{product.category}</p>
-                  </div>
-                  <div className="flex items-center bg-green-50 px-2 py-1 rounded text-xs font-medium text-green-700">
-                    <Star className="w-3 h-3 mr-1 fill-current" /> 4.9
-                  </div>
+        {filteredProducts.length === 0 ? (
+          <div className="text-center py-12 bg-gray-50 rounded-lg">
+             <p className="text-gray-500">No products found in this category.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredProducts.map((product) => {
+              const isAdded = addedProductIds.has(product.id);
+              return (
+              <div key={product.id} className="group relative bg-white border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
+                <div className="aspect-w-1 aspect-h-1 bg-gray-200 group-hover:opacity-90 overflow-hidden h-64">
+                  <img
+                    src={product.images[0] || 'https://via.placeholder.com/400'}
+                    alt={product.title}
+                    className="w-full h-full object-cover object-center transform group-hover:scale-105 transition-transform duration-500"
+                  />
+                  {product.compareAtPrice && (
+                    <div className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">
+                      SALE
+                    </div>
+                  )}
                 </div>
-                
-                <p className="mt-2 text-sm text-gray-600 line-clamp-2">
-                  {product.description}
-                </p>
+                <div className="p-6">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        {product.title}
+                      </h3>
+                      <p className="mt-1 text-sm text-gray-500">{product.category}</p>
+                    </div>
+                    <div className="flex items-center bg-green-50 px-2 py-1 rounded text-xs font-medium text-green-700">
+                      <Star className="w-3 h-3 mr-1 fill-current" /> 4.9
+                    </div>
+                  </div>
+                  
+                  <p className="mt-2 text-sm text-gray-600 line-clamp-2">
+                    {product.description}
+                  </p>
 
-                <div className="mt-4 flex items-center justify-between">
-                  <div>
-                    <span className="text-xl font-bold text-gray-900">${product.price}</span>
-                    {product.compareAtPrice && (
-                      <span className="ml-2 text-sm text-gray-400 line-through">${product.compareAtPrice}</span>
-                    )}
+                  <div className="mt-4 flex items-center justify-between">
+                    <div>
+                      <span className="text-xl font-bold text-gray-900">${product.price}</span>
+                      {product.compareAtPrice && (
+                        <span className="ml-2 text-sm text-gray-400 line-through">${product.compareAtPrice}</span>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => handleAddToCart(product)}
+                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center ${
+                        product.availability === AvailabilityStatus.OUT_OF_STOCK
+                          ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                          : isAdded 
+                            ? 'bg-green-600 text-white scale-105'
+                            : 'bg-slate-900 text-white hover:bg-slate-800'
+                      }`}
+                      disabled={product.availability === AvailabilityStatus.OUT_OF_STOCK || isAdded}
+                    >
+                      {product.availability === AvailabilityStatus.OUT_OF_STOCK ? (
+                          'Sold Out'
+                      ) : isAdded ? (
+                          <><Check className="w-4 h-4 mr-1" /> Added</>
+                      ) : (
+                          'Add to Cart'
+                      )}
+                    </button>
                   </div>
-                  <button
-                    onClick={() => handleAddToCart(product)}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center ${
-                      product.availability === AvailabilityStatus.OUT_OF_STOCK
-                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                        : isAdded 
-                           ? 'bg-green-600 text-white scale-105'
-                           : 'bg-slate-900 text-white hover:bg-slate-800'
-                    }`}
-                    disabled={product.availability === AvailabilityStatus.OUT_OF_STOCK || isAdded}
-                  >
-                    {product.availability === AvailabilityStatus.OUT_OF_STOCK ? (
-                        'Sold Out'
-                    ) : isAdded ? (
-                        <><Check className="w-4 h-4 mr-1" /> Added</>
-                    ) : (
-                        'Add to Cart'
-                    )}
-                  </button>
                 </div>
               </div>
-            </div>
-          );
-          })}
-        </div>
+            );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Footer */}

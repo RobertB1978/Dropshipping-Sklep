@@ -1,20 +1,38 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# DropScale Enterprise - Backend Deployment
 
-# Run and deploy your AI Studio app
+This project uses a hybrid architecture. The UI runs in the browser, but the business logic and database schema are designed for Supabase.
 
-This contains everything you need to run your app locally.
+## 1. Database Setup
+1. Create a new project on [Supabase.com](https://supabase.com).
+2. Go to the **SQL Editor**.
+3. Copy the content of `supabase/migrations/20240101_init.sql` and run it.
+   - This creates tables (Products, Orders, Audit Logs).
+   - Enables RLS (Row Level Security).
+   - Creates Triggers for auditing.
 
-View your app in AI Studio: https://ai.studio/apps/drive/1jfjwI2btDaciPoEpToWqq9NL7qOLI5Nf
+## 2. Edge Functions (Server-Side Logic)
+The `supabase/functions` directory contains the secure backend logic.
 
-## Run Locally
+1. Install Supabase CLI: `npm install -g supabase`
+2. Login: `supabase login`
+3. Link project: `supabase link --project-ref <your-project-id>`
+4. Deploy functions:
+   ```bash
+   supabase functions deploy create-order
+   supabase functions deploy sync-products
+   ```
 
-**Prerequisites:**  Node.js
+## 3. Environment Variables
+In your frontend `.env.local` or hosting provider:
 
+```
+SUPABASE_URL=https://<your-id>.supabase.co
+SUPABASE_ANON_KEY=<your-anon-key>
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+In your Supabase Dashboard > Settings > Edge Functions:
+- Add `STRIPE_SECRET_KEY` (if implementing real payments).
+
+## 4. Architecture Notes
+- **Pricing:** Prices are calculated server-side in `create-order`. The frontend price is just for display.
+- **Sync:** The `sync-products` function acts as an Anti-Corruption Layer, quarantining bad data before it hits the `products` table.

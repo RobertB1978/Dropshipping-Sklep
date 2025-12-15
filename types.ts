@@ -1,4 +1,5 @@
-// A. WARSTWA PRODUKTOWA & C. PRICING
+// DOMAIN TYPES MATCHING DB SCHEMA
+
 export enum Currency {
   USD = 'USD',
   EUR = 'EUR',
@@ -15,18 +16,9 @@ export enum AvailabilityStatus {
 export interface Supplier {
   id: string;
   name: string;
-  reliabilityScore: number; // 0-100
+  reliabilityScore: number; 
   apiStatus: 'ONLINE' | 'DEGRADED' | 'OFFLINE';
   lastSync: string;
-}
-
-export interface ProductVariant {
-  id: string;
-  sku: string;
-  name: string;
-  color?: string;
-  size?: string;
-  inventory: number;
 }
 
 export interface Product {
@@ -34,37 +26,38 @@ export interface Product {
   title: string;
   description: string;
   category: string;
-  baseCost: number; // Cost from supplier
-  price: number; // Selling price
+  baseCost: number; 
+  price: number; 
   compareAtPrice?: number;
   currency: Currency;
   images: string[];
   supplierId: string;
   availability: AvailabilityStatus;
-  variants: ProductVariant[];
   tags: string[];
+  inventoryCount: number;
 }
 
-// G. ZAMÓWIENIA (ORDER LIFECYCLE)
 export enum OrderStatus {
   CREATED = 'CREATED',
   PAID = 'PAID',
-  SENT_TO_SUPPLIER = 'SENT_TO_SUPPLIER', // Automatyzacja
+  PROCESSING = 'PROCESSING',
+  SENT_TO_SUPPLIER = 'SENT_TO_SUPPLIER',
   SHIPPED = 'SHIPPED',
   COMPLETED = 'COMPLETED',
-  REFUNDED = 'REFUNDED'
+  REFUNDED = 'REFUNDED',
+  CANCELLED = 'CANCELLED'
 }
 
 export interface OrderItem {
   productId: string;
-  variantId?: string;
+  productName: string; // Denormalized for display
   quantity: number;
   priceAtPurchase: number;
 }
 
 export interface Order {
   id: string;
-  customerId: string;
+  customerId: string; // auth.users.id
   items: OrderItem[];
   total: number;
   status: OrderStatus;
@@ -73,11 +66,30 @@ export interface Order {
   trackingNumber?: string;
 }
 
-// B. DROPSHIPPING ENGINE STATS
-export interface EngineStats {
-  totalOrders: number;
-  revenue: number;
-  avgMargin: number;
-  pendingSync: number;
-  apiHealth: number;
+// ENTERPRISE FEATURES
+
+export interface AuditLogEntry {
+  id: string;
+  tableName: string;
+  action: 'INSERT' | 'UPDATE' | 'DELETE';
+  recordId: string;
+  performedBy: string;
+  createdAt: string;
+  details: string; // Constructed from old_data/new_data
+}
+
+export interface SyncRun {
+  id: string;
+  supplierId: string;
+  status: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED';
+  itemsProcessed: number;
+  itemsFailed: number;
+  startedAt: string;
+}
+
+export interface QuarantineItem {
+  id: string;
+  productTitle: string;
+  errorReason: string;
+  rawJson: string;
 }

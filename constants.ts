@@ -19,8 +19,8 @@ export const MOCK_PRODUCTS: Product[] = [
     images: ['https://picsum.photos/400/400?random=1'],
     supplierId: 'sup_01',
     availability: AvailabilityStatus.IN_STOCK,
-    variants: [],
-    tags: ['ergonomic', 'office', 'premium']
+    tags: ['ergonomic', 'office', 'premium'],
+    inventoryCount: 150
   },
   {
     id: 'prod_02',
@@ -33,8 +33,8 @@ export const MOCK_PRODUCTS: Product[] = [
     images: ['https://picsum.photos/400/400?random=2'],
     supplierId: 'sup_01',
     availability: AvailabilityStatus.LOW_STOCK,
-    variants: [],
-    tags: ['smart home', 'tech']
+    tags: ['smart home', 'tech'],
+    inventoryCount: 12
   },
   {
     id: 'prod_03',
@@ -47,8 +47,8 @@ export const MOCK_PRODUCTS: Product[] = [
     images: ['https://picsum.photos/400/400?random=3'],
     supplierId: 'sup_03',
     availability: AvailabilityStatus.IN_STOCK,
-    variants: [],
-    tags: ['wood', 'minimalist']
+    tags: ['wood', 'minimalist'],
+    inventoryCount: 45
   }
 ];
 
@@ -56,7 +56,7 @@ export const MOCK_ORDERS: Order[] = [
   {
     id: 'ord_9921',
     customerId: 'cust_01',
-    items: [{ productId: 'prod_01', quantity: 1, priceAtPurchase: 349.99 }],
+    items: [{ productId: 'prod_01', productName: 'ErgoChair Pro Ultra', quantity: 1, priceAtPurchase: 349.99 }],
     total: 349.99,
     status: OrderStatus.SHIPPED,
     createdAt: '2023-10-25T14:00:00Z',
@@ -66,7 +66,7 @@ export const MOCK_ORDERS: Order[] = [
   {
     id: 'ord_9922',
     customerId: 'cust_05',
-    items: [{ productId: 'prod_02', quantity: 2, priceAtPurchase: 129.00 }],
+    items: [{ productId: 'prod_02', productName: 'Smart Home Hub V2', quantity: 2, priceAtPurchase: 129.00 }],
     total: 258.00,
     status: OrderStatus.SENT_TO_SUPPLIER,
     createdAt: '2023-10-26T09:30:00Z',
@@ -75,7 +75,7 @@ export const MOCK_ORDERS: Order[] = [
   {
     id: 'ord_9923',
     customerId: 'cust_12',
-    items: [{ productId: 'prod_03', quantity: 1, priceAtPurchase: 450.00 }],
+    items: [{ productId: 'prod_03', productName: 'Minimalist Oak Desk', quantity: 1, priceAtPurchase: 450.00 }],
     total: 450.00,
     status: OrderStatus.PAID,
     createdAt: '2023-10-26T10:15:00Z',
